@@ -53,7 +53,7 @@ nav a.on{color:var(--ink);border-color:var(--accent)}
       <a href="#diario" data-v="diario">Diario</a>
       <a href="#wiki" data-v="wiki">Personajes y lore</a>
       <a href="#club" data-v="club">El club</a>
-      <a href="#reglas" data-v="reglas">Reglas</a>
+      <a href="#reglas" data-v="reglas">Ventajas y desventajas</a>
       <a href="#calendario" data-v="calendario">Calendario</a>
       <a href="#dados" data-v="dados">Dados</a>
     </nav>
@@ -187,7 +187,7 @@ main{max-width:1200px;margin:0 auto;padding:8px 18px 60px}
  h4{font:700 11pt Cinzel,serif;color:#4a1f9e;margin:10px 0 4px;border-bottom:1px solid #ddd}
  .pskills{columns:3;column-gap:18px}.pskills div{display:flex;justify-content:space-between;border-bottom:1px dotted #ccc;break-inside:avoid}
  .pcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
- .pt{margin-bottom:5px;break-inside:avoid}.pt i{color:#666;font-size:9pt}.pt div{font-size:9.5pt;white-space:pre-wrap}
+ .ptraits{columns:2;column-gap:18px}.pt{margin-bottom:6px;break-inside:avoid}.pt i{color:#666;font-size:9pt}.pt div{font-size:9.5pt;white-space:pre-wrap}
  .ptext{white-space:pre-wrap;font-size:10pt}.pmuted{color:#888}
  @page{margin:12mm}
 }
@@ -408,7 +408,7 @@ const sheet=h('div',{class:'card sheet'},
  h('div',{class:'sec'},h('h3',{text:'Atributos'}),h('div',{class:'attrs'},ATTRS.map(([k,l])=>h('div',{class:'attr'},h('span',{class:'lbl',text:l}),h('div',{class:'dierow'},dieSelect(c.attrs[k],e=>{c.attrs[k]=e.target.value;markDirty();updDerived()}),h('button',{class:'dbtn',title:'Tirar '+l,text:'🎲',onclick:()=>rollTrait(c.name,l,c.attrs[k],penalty())})))))),
  h('div',{class:'sec'},h('h3',{text:'Características derivadas'}),dv,h('div',{class:'g2',style:'margin-top:8px'},field('Paso',inp('pace','6','number')),field('Armadura (torso)',inp('armor','0','number')),field('Bonificador a Parada (escudo…)',inp('parryMod','0','number')),field('Puntos de Poder máximos',inp('ppMax','0','number'))),h('div',{class:'small muted',style:'margin-top:4px',text:'Parada = 2 + mitad de Pelea. Dureza = 2 + mitad de Vigor + armadura, −1 si tiene la Desventaja Pequeño.'})),
  h('div',{class:'sec'},h('h3',{text:'Habilidades'}),skillsBox,h('button',{class:'btn',style:'margin-top:8px',text:'+ Añadir habilidad',onclick:()=>{c.skills.push({n:'',d:'d4'});markDirty();drawSkills();skillsBox.lastChild.querySelector('input').focus()}})),
- h('div',{class:'sec'},h('h3',{text:'Ventajas y Desventajas'}),h('div',{class:'g2'},field('Desventajas',traitEditor(c,'hindList','desventaja',()=>{markDirty();updDerived()})),field('Ventajas',traitEditor(c,'edgeList','ventaja',markDirty))),h('div',{class:'small muted',style:'margin-top:6px',text:'Pulsa una para ver su descripción. Las descripciones se escriben en la pestaña Reglas.'})),
+ h('div',{class:'sec'},h('h3',{text:'Ventajas y Desventajas'}),h('div',{class:'g2'},field('Desventajas',traitEditor(c,'hindList','desventaja',()=>{markDirty();updDerived()})),field('Ventajas',traitEditor(c,'edgeList','ventaja',markDirty))),h('div',{class:'small muted',style:'margin-top:6px',text:'Pulsa una para ver su descripción. Las descripciones se escriben en la pestaña Ventajas y desventajas.'})),
  h('div',{class:'sec'},h('h3',{text:'Equipo y poderes'}),h('div',{class:'g2'},field('Mochila y equipo',ta('gear','Linterna, walkie-talkie, pistola de agua…')),field('Poderes',ta('powers','Rayo (2 PP)…')))),
  h('div',{class:'sec'},h('h3',{text:'Notas'}),ta('notes','Historia, contactos, objetivos…')),
  h('div',{class:'savebar'},h('span',{class:'small muted grow',id:'dirtyNote',text:dirty?'Cambios sin guardar':'Todo guardado'}),h('button',{class:'btn ghost',text:'Deshacer',onclick:()=>{dirty=false;draft=structuredClone(S.chars[selChar]);renderSheet()}}),h('button',{class:'btn pri',id:'saveChar',text:'Guardar ficha',disabled:!dirty,onclick:async()=>{if(JSON.stringify(draft).length>950000){toast(h('div',{text:'La foto es demasiado grande. Prueba con otra o usa un enlace.'}));return}const d={...draft};d.hindrances=(d.hindList||[]).map(x=>x.n+(x.g?' ('+x.g+')':'')).join(', ');d.edges=(d.edgeList||[]).map(x=>x.n).join(', ');['bennies','wounds','fatigue','pp'].forEach(k=>d[k]=S.chars[selChar][k]??d[k]);d.ts=Date.now();if(await save('characters/'+selChar,d)){dirty=false;$('#dirtyNote').textContent='Guardado';$('#saveChar').disabled=true}}}))
@@ -483,7 +483,7 @@ modal(id?'Editar «'+t.name+'»':'Nueva '+KINDS[t.kind].toLowerCase(),h('div',{c
 return save('traits/'+(id||newId()),{kind:kind.value,name:name.value.trim(),grade:kind.value==='desventaja'?grade.value:'',req:kind.value==='ventaja'?req.value.trim():'',cat:kind.value==='ventaja'?cat.value.trim():'',desc:desc.value,src:src.value.trim(),banned:ban.checked,by:uid,ts:Date.now()})}}],{sticky:true})}
 function traitInfo(t){return h('div',null,h('div',{class:'row',style:'gap:6px'},h('span',{class:'pill',text:KINDS[t.kind]}),t.grade?h('span',{class:'pill',text:t.grade}):null,t.cat?h('span',{class:'pill',text:t.cat}):null,t.banned?h('span',{class:'pill banned',text:'⚠ No disponible en Pinebox'}):null,t.req?h('span',{class:'small muted',text:'Requisitos: '+t.req}):null),t.desc?h('div',{class:'prose',style:'margin-top:10px',text:t.desc}):h('div',{class:'muted',style:'margin-top:10px',text:'Sin descripción todavía.'}),t.src?h('div',{class:'small muted',style:'margin-top:8px',text:'Referencia: '+t.src}):null)}
 function showTrait(item,kind,onRemove){const f=findTrait(item.n,kind);const acts=[];if(onRemove)acts.push({t:'Quitar de la ficha',cls:'danger ghost',fn:onRemove});acts.push(f?{t:'Editar descripción',fn:()=>{setTimeout(()=>traitForm(f[0]))}}:{t:'Añadir descripción',fn:()=>{setTimeout(()=>traitForm(null,{kind,name:item.n,grade:item.g||''}))}});acts.push({t:'Cerrar',cls:'pri'});
-modal(item.n+(item.g?' ('+item.g+')':''),f?traitInfo(f[1]):h('p',{class:'muted',text:'Esta '+KINDS[kind].toLowerCase()+' aún no tiene descripción en la sección Reglas.'}),acts)}
+modal(item.n+(item.g?' ('+item.g+')':''),f?traitInfo(f[1]):h('p',{class:'muted',text:'Esta '+KINDS[kind].toLowerCase()+' aún no tiene descripción en la pestaña Ventajas y desventajas.'}),acts)}
 function traitEditor(c,key,kind,onChange){const box=h('div');function draw(){box.textContent='';const chips=h('div',{class:'tchips'});const list=c[key];if(!list.length)chips.append(h('span',{class:'small muted',text:'Ninguna todavía.'}));
 list.forEach((it,i)=>{const ft=(findTrait(it.n,kind)||[])[1];const known=!!ft?.desc;chips.append(h('button',{class:'tchip'+(known?'':' nodesc')+(ft&&ft.banned?' isbanned':''),type:'button',title:known?'Ver descripción':'Sin descripción',onclick:()=>showTrait(it,kind,()=>{list.splice(i,1);onChange();draw()})},it.n+(it.g?' ('+it.g+')':''),h('span',{class:'ti',text:known?'ⓘ':'?'})))});
 const inp=h('input',{list:'dl-'+kind,placeholder:'Escribe o elige…',style:'flex:1;min-width:140px;width:auto'});const g=kind==='desventaja'?h('select',{style:'width:auto'},['Menor','Mayor'].map(x=>h('option',{value:x,text:x}))):null;
@@ -509,7 +509,7 @@ toast(h('div',{text:'Importadas '+n+' de '+nuevos.length+'.'}))}}])};
 function printChars(ids){const area=$('#printArea');area.textContent='';ids.forEach(id=>{const c=normChar(structuredClone(S.chars[id]));if(c)area.append(printSheet(c))});if(!area.children.length)return;document.body.classList.add('printing');setTimeout(()=>{window.print()},50)}
 addEventListener('afterprint',()=>{document.body.classList.remove('printing');$('#printArea').textContent=''});
 function printSheet(c){const d=derived(c);const dots=(n,max)=>Array.from({length:max},(_,i)=>i<n?'●':'○').join(' ');const player=(S.players[c.owner]&&S.players[c.owner].name)||'';
-const tlist=(list,kind)=>list.length?list.map(it=>{const f=findTrait(it.n,kind);return h('div',{class:'pt'},h('b',{text:it.n+(it.g?' ('+it.g+')':'')}),f&&f[1].req?h('i',{text:' · '+f[1].req}):null,f&&f[1].desc?h('div',{text:f[1].desc}):null)}):h('div',{class:'pmuted',text:'—'});
+const tlist=(list,kind)=>(list||[]).length?list.map(it=>{const t=(findTrait(it.n,kind)||[])[1];const meta=[t&&t.cat,t&&t.req&&('Requisitos: '+t.req),t&&t.src].filter(Boolean).join(' · ');return h('div',{class:'pt'},h('b',{text:it.n+(it.g?' ('+it.g+')':'')}),meta?h('i',{text:' · '+meta}):null,h('div',{class:t&&t.desc?'':'pmuted',text:t&&t.desc?t.desc:'Sin descripción todavía.'}))}):h('div',{class:'pmuted',text:'—'});
 const box=(l,v)=>h('div',{class:'pbox'},h('div',{class:'pl',text:l}),h('div',{class:'pv',text:String(v??'')}));
 return h('section',{class:'psheet'},
  h('div',{class:'phead'},safeImg(c.photo)?h('img',{class:'pphoto',src:safeImg(c.photo),alt:''}):null,h('div',{style:'flex:1'},h('div',{class:'pname',text:c.name||''}),h('div',{text:[c.concept,c.grade&&('Curso '+c.grade),c.age&&(c.age+' años'),player&&('Jugador: '+player)].filter(Boolean).join(' · ')})),h('div',{class:'pcamp',text:S.meta.name||'Pinebox Middle School'})),
@@ -518,7 +518,7 @@ return h('section',{class:'psheet'},
  h('h4',{text:'Atributos'}),h('div',{class:'prow'},ATTRS.map(([k,l])=>box(l,c.attrs[k]))),
  h('div',{class:'prow'},box('Paso',c.pace||6),box('Parada',d.parry),box('Dureza',d.tough+(c.armor?' ('+c.armor+')':''))),
  h('h4',{text:'Habilidades'}),h('div',{class:'pskills'},(c.skills||[]).filter(s=>s.n).map(s=>h('div',null,h('span',{text:s.n}),h('b',{text:s.d})))),
- h('div',{class:'pcols'},h('div',null,h('h4',{text:'Desventajas'}),tlist(c.hindList,'desventaja')),h('div',null,h('h4',{text:'Ventajas'}),tlist(c.edgeList,'ventaja'))),
+ h('h4',{text:'Desventajas'}),h('div',{class:'ptraits'},tlist(c.hindList,'desventaja')),h('h4',{text:'Ventajas'}),h('div',{class:'ptraits'},tlist(c.edgeList,'ventaja')),
  c.likes?[h('h4',{text:'Gustos y manías'}),h('div',{class:'ptext',text:c.likes})]:null,
  h('div',{class:'pcols'},h('div',null,h('h4',{text:'Mochila y equipo'}),h('div',{class:'ptext',text:c.gear||'—'})),h('div',null,h('h4',{text:'Poderes'}),h('div',{class:'ptext',text:c.powers||'—'}))),
  c.notes?[h('h4',{text:'Notas'}),h('div',{class:'ptext',text:c.notes})]:null)}
