@@ -53,6 +53,7 @@ nav a.on{color:var(--ink);border-color:var(--accent)}
       <a href="#diario" data-v="diario">Diario</a>
       <a href="#wiki" data-v="wiki">Personajes y lore</a>
       <a href="#club" data-v="club">El club</a>
+      <a href="#reglas" data-v="reglas">Reglas</a>
       <a href="#calendario" data-v="calendario">Calendario</a>
       <a href="#dados" data-v="dados">Dados</a>
     </nav>
@@ -72,7 +73,9 @@ main{max-width:1200px;margin:0 auto;padding:8px 18px 60px}
 .chars{display:grid;grid-template-columns:260px 1fr;gap:16px}
 @media (max-width:820px){.chars{grid-template-columns:1fr}}
 .clist{display:flex;flex-direction:column;gap:8px}
-.citem{padding:10px 12px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit}
+.citem{padding:10px 12px;cursor:pointer;text-align:left;width:100%;font:inherit;color:inherit;display:flex;gap:12px;align-items:center}
+.cav{width:54px;height:54px;border-radius:50%;object-fit:cover;flex:none;border:2px solid var(--accent);font-size:24px}
+.shead{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}.shead>.picker{width:170px}
 .citem.on{outline:2px solid var(--accent)}
 .citem b{font-family:"Barlow Condensed",sans-serif;font-size:19px;display:block}
 .sheet{padding:16px}
@@ -98,7 +101,7 @@ main{max-width:1200px;margin:0 auto;padding:8px 18px 60px}
 .savebar{position:sticky;bottom:0;background:var(--panel);border-top:1px solid var(--line);margin:16px -16px -16px;padding:10px 16px;border-radius:0 0 12px 12px;display:flex;gap:8px;align-items:center}
 </style>
 <section class="view" id="v-fichas">
-  <div class="vhead"><h2>Fichas de los alumnos</h2><span class="grow"></span><button class="btn pri" id="newChar">+ Nuevo alumno</button></div>
+  <div class="vhead"><h2>Fichas de los alumnos</h2><span class="grow"></span><button class="btn" id="printAll">🖨 Imprimir todas</button><button class="btn pri" id="newChar">+ Nuevo alumno</button></div>
   <div class="chars">
     <div class="clist" id="charList"></div>
     <div id="charSheet"><div class="empty">Elige un personaje o crea uno nuevo.</div></div>
@@ -163,6 +166,30 @@ main{max-width:1200px;margin:0 auto;padding:8px 18px 60px}
 </section>
 
 <style>
+.tchips{display:flex;flex-wrap:wrap;gap:6px}
+.tchip{display:inline-flex;align-items:center;gap:6px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,var(--panel));border-radius:999px;padding:3px 10px;cursor:pointer;font-size:14px}
+.tchip:hover{border-color:var(--accent)}.tchip .ti{opacity:.7;font-size:12px}
+.tchip.nodesc{border-style:dashed;background:var(--panel)}
+#printArea{display:none}
+@media print{
+ body.printing>*:not(#printArea){display:none!important}
+ body.printing{background:#fff!important;color:#111}
+ #printArea{display:block}
+ .psheet{font:11pt/1.35 Barlow,sans-serif;color:#111;break-after:page;page-break-after:always}
+ .psheet:last-child{break-after:auto;page-break-after:auto}
+ .phead{display:flex;align-items:flex-end;border-bottom:2px solid #5b2bb5;padding-bottom:6px;margin-bottom:8px}
+ .pname{font:700 22pt Cinzel,serif;color:#4a1f9e}.pphoto{width:28mm;height:36mm;object-fit:cover;border-radius:4px;border:1px solid #bbb;margin-right:12px}.pcamp{font:600 10pt Cinzel,serif;color:#666}
+ .prow{display:flex;gap:6px;margin:6px 0}.pbox{flex:1;border:1px solid #bbb;border-radius:6px;padding:3px 7px}
+ .pl{font-size:8pt;text-transform:uppercase;color:#666}.pv{font-weight:600;font-size:12pt}
+ h4{font:700 11pt Cinzel,serif;color:#4a1f9e;margin:10px 0 4px;border-bottom:1px solid #ddd}
+ .pskills{columns:3;column-gap:18px}.pskills div{display:flex;justify-content:space-between;border-bottom:1px dotted #ccc;break-inside:avoid}
+ .pcols{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+ .pt{margin-bottom:5px;break-inside:avoid}.pt i{color:#666;font-size:9pt}.pt div{font-size:9.5pt;white-space:pre-wrap}
+ .ptext{white-space:pre-wrap;font-size:10pt}.pmuted{color:#888}
+ @page{margin:12mm}
+}
+</style>
+<style>
 .club{display:grid;grid-template-columns:minmax(240px,360px) 1fr;gap:16px}@media (max-width:820px){.club{grid-template-columns:1fr}}
 .clubimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:16px 16px 0 0}
 .clubimg.noimg{display:flex;font-size:80px;border-radius:16px 16px 0 0}
@@ -172,6 +199,11 @@ main{max-width:1200px;margin:0 auto;padding:8px 18px 60px}
 .upg{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .upg>div{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
 </style>
+<section class="view" id="v-reglas">
+  <div class="vhead"><h2>Ventajas y Desventajas</h2><span class="grow"></span><button class="btn pri" id="newTrait">+ Nueva</button></div>
+  <div class="filters" id="rulesTabs"></div>
+  <div class="entries" id="rulesList"></div>
+</section>
 <section class="view" id="v-club">
   <div class="vhead"><h2>El club</h2><span class="grow"></span><button class="btn pri" id="editClub">Editar el club</button></div>
   <div id="clubBox"></div>
@@ -286,6 +318,7 @@ input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);box-shad
 ::selection{background:var(--accent);color:#fff}
 </style>
 <div id="overlays"></div>
+<div id="printArea"></div>
 <div class="ov" id="gate" style="align-items:center"><div class="card dlg" style="text-align:center;max-width:420px">
   <div style="font-size:42px;line-height:1">🎲</div><h2 style="margin-top:8px">Pinebox Middle School</h2>
   <p class="muted" id="gateMsg">Entra con tu cuenta de Google para ver y editar la campaña.</p>
@@ -310,12 +343,13 @@ const fmtTime=s=>{const d=new Date(s);return isNaN(d)||!/T/.test(s)?'':d.toLocal
 
 // ---------- estado ----------
 let db=null,user=null,uid='anon';
-const S={club:{},players:{},meta:{},chars:{},sessions:{},wiki:{},events:{},rsvp:{},rolls:[]};
+const S={traits:{},club:{},players:{},meta:{},chars:{},sessions:{},wiki:{},events:{},rsvp:{},rolls:[]};
 let selChar=null,draft=null,dirty=false,wikiType='Todo',wikiQ='';
 try{selChar=localStorage.getItem('sw_selChar')}catch(e){}
 
 // ---------- diálogos ----------
-function modal(title,body,actions,opts){opts=opts||{};const ov=h('div',{class:'ov'});const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov&&!opts.sticky)close()});const acts=h('div',{class:'acts'},actions.map(a=>h('button',{class:'btn '+(a.cls||''),text:a.t,onclick:async e=>{const b=e.currentTarget;b.disabled=true;let r;try{r=a.fn?await a.fn():true}finally{b.disabled=false}if(r===false)return;close()}})));ov.append(h('div',{class:'card dlg'+(opts.wide?' wide':'')},h('h2',{text:title}),body,acts));$('#overlays').append(ov);const f=ov.querySelector('input:not([type=file]),textarea,select');if(f)f.focus();return close}
+function modal(title,body,actions,opts){opts=opts||{};const ov=h('div',{class:'ov','data-sticky':opts.sticky?'1':null});const close=()=>ov.remove();ov.addEventListener('click',e=>{if(e.target===ov&&!opts.sticky)close()});const acts=h('div',{class:'acts'},actions.map(a=>h('button',{class:'btn '+(a.cls||''),text:a.t,onclick:async e=>{const b=e.currentTarget;b.disabled=true;let r;try{r=a.fn?await a.fn():true}finally{b.disabled=false}if(r===false)return;close()}})));ov.append(h('div',{class:'card dlg'+(opts.wide?' wide':'')},h('h2',{text:title}),body,acts));$('#overlays').append(ov);const f=ov.querySelector('input:not([type=file]),textarea,select');if(f)f.focus();return close}
+addEventListener('keydown',e=>{if(e.key!=='Escape')return;const ovs=[...document.querySelectorAll('#overlays .ov')];const top=ovs[ovs.length-1];if(top&&!top.dataset.sticky)top.remove()});
 function confirmBox(msg,fn){modal('¿Seguro?',h('p',{text:msg}),[{t:'Cancelar'},{t:'Borrar',cls:'danger',fn}])}
 function field(label,input){return h('label',null,h('span',{class:'lbl',text:label}),input)}
 let toastT;function toast(node){document.querySelectorAll('.toast').forEach(t=>t.remove());const t=h('div',{class:'toast'},node);document.body.append(t);clearTimeout(toastT);toastT=setTimeout(()=>t.remove(),4500)}
@@ -331,7 +365,7 @@ async function patch(path,data){if(!db)return;try{await db.doc(path).update(data
 async function del(path){if(!db)return;try{await db.doc(path).delete()}catch(e){toast(h('div',{text:'No se pudo borrar.'}))}}
 
 // ---------- rutas ----------
-const VIEWS=['fichas','diario','wiki','club','calendario','dados'];
+const VIEWS=['fichas','diario','wiki','club','reglas','calendario','dados'];
 function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'fichas';VIEWS.forEach(x=>{$('#v-'+x).classList.toggle('on',x===v)});document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.dataset.v===v))}
 addEventListener('hashchange',route);route();
 
@@ -340,16 +374,16 @@ function renderMeta(){$('#campName').textContent=S.meta.name||'Pinebox Middle Sc
 $('#campName').onclick=()=>{const n=h('input',{value:S.meta.name||''}),t=h('input',{value:S.meta.tag||'',placeholder:'Ambientación, tono…'});modal('Datos de la campaña',h('div',{class:'form'},field('Nombre',n),field('Subtítulo',t)),[{t:'Cancelar'},{t:'Guardar',cls:'pri',fn:()=>save('meta/campaign',{name:n.value.trim(),tag:t.value.trim()})}])};
 
 // ---------- fichas ----------
-function blankChar(){return{name:'Nuevo alumno',concept:'',race:'Humano',rank:'Novato',grade:'6º',age:'11',hito:'Inicio de 6º',likes:'',transport:'Bici',money:'200',owner:uid,attrs:{agi:'d4',ast:'d4',esp:'d4',fue:'d4',vig:'d4'},skills:CORE_SKILLS.map(n=>({n,d:'d4'})),pace:6,armor:0,parryMod:0,bennies:3,wounds:0,fatigue:0,pp:0,ppMax:0,hindrances:'Pequeño, Joven (Mayor)',edges:'',gear:'',powers:'',notes:'',advances:0,ts:Date.now()}}
+function blankChar(){return{name:'Nuevo alumno',concept:'',race:'Humano',rank:'Novato',grade:'6º',age:'11',hito:'Inicio de 6º',likes:'',transport:'Bici',money:'200',owner:uid,attrs:{agi:'d4',ast:'d4',esp:'d4',fue:'d4',vig:'d4'},skills:CORE_SKILLS.map(n=>({n,d:'d4'})),pace:6,armor:0,parryMod:0,bennies:3,wounds:0,fatigue:0,pp:0,ppMax:0,hindrances:'Pequeño (Menor), Joven (Mayor)',hindList:[{n:'Pequeño',g:'Menor'},{n:'Joven',g:'Mayor'}],edgeList:[],edges:'',gear:'',powers:'',notes:'',advances:0,ts:Date.now()}}
 function hitoHint(n){const x=HITOS.find(a=>a[0]===n);return (x&&x[1])||'—'}
-function derived(c){const pel=(c.skills||[]).find(s=>/^pelea$/i.test((s.n||'').trim()));let parry=2+(+c.parryMod||0);if(pel){const p=parseDie(pel.d);parry+=p.s/2+Math.floor(p.b/2)}const v=parseDie(c.attrs?.vig);const tough=2+v.s/2+Math.floor(v.b/2)+(+c.armor||0)-(/peque[ñn]o/i.test(c.hindrances||'')?1:0);return{parry,tough}}
+function derived(c){const pel=(c.skills||[]).find(s=>/^pelea$/i.test((s.n||'').trim()));let parry=2+(+c.parryMod||0);if(pel){const p=parseDie(pel.d);parry+=p.s/2+Math.floor(p.b/2)}const v=parseDie(c.attrs?.vig);const tough=2+v.s/2+Math.floor(v.b/2)+(+c.armor||0)-(hasSmall(c)?1:0);return{parry,tough}}
 function renderCharList(){const list=$('#charList');list.textContent='';const ids=Object.keys(S.chars).sort((a,b)=>(S.chars[a].name||'').localeCompare(S.chars[b].name||''));if(!ids.length){list.append(h('div',{class:'empty small',text:'No hay personajes todavía.'}))}
-ids.forEach(id=>{const c=S.chars[id];list.append(h('button',{class:'card citem'+(id===selChar?' on':''),onclick:()=>selectChar(id)},h('b',{text:c.name||'Sin nombre'}),h('div',{class:'small muted'},(c.concept||'Alumno')+' · '+(c.grade||'6º')+(c.hito?' · '+c.hito:'')),h('div',{class:'small'},'Jugador: ',nameSpan(c.owner),' · Bennies ',String(c.bennies??0),' · Heridas ',String(c.wounds??0))))});fillNames(list);rollAsOptions()}
+ids.forEach(id=>{const c=S.chars[id];const cur=(id===selChar&&draft)?draft:c;list.append(h('button',{class:'card citem'+(id===selChar?' on':''),onclick:()=>selectChar(id)},photoEl(cur.photo,'cav','PJ'),h('div',{class:'grow',style:'min-width:0'},h('b',{text:c.name||'Sin nombre'}),h('div',{class:'small muted'},(c.concept||'Alumno')+' · '+(c.grade||'6º')+(c.hito?' · '+c.hito:'')),h('div',{class:'small'},'Jugador: ',nameSpan(c.owner),' · Bennies ',String(c.bennies??0),' · Heridas ',String(c.wounds??0)))))});fillNames(list);rollAsOptions()}
 function selectChar(id){if(dirty&&id!==selChar){modal('Cambios sin guardar',h('p',{text:'Tienes cambios sin guardar en esta ficha. ¿Descartarlos?'}),[{t:'Seguir editando'},{t:'Descartar',cls:'danger',fn:()=>{dirty=false;selectChar(id)}}]);return}selChar=id;try{localStorage.setItem('sw_selChar',id)}catch(e){}draft=S.chars[id]?structuredClone(S.chars[id]):null;dirty=false;renderCharList();renderSheet()}
 function markDirty(){dirty=true;const b=$('#saveChar');if(b){b.disabled=false;$('#dirtyNote').textContent='Cambios sin guardar'}}
 function rollTrait(who,label,die,mod){const r=traitRoll(die,+mod||0,true);publishRoll({who,label:label+' ('+die+(mod?(mod>0?' +':' ')+mod:'')+')',...r})}
 function renderSheet(){const box=$('#charSheet');box.textContent='';if(!selChar||!S.chars[selChar]||!draft){box.append(h('div',{class:'empty',text:Object.keys(S.chars).length?'Elige un personaje de la lista.':'Crea el primer personaje del grupo.'}));return}
-const c=draft,live=S.chars[selChar];const hint=h('div',{text:hitoHint(c.hito||HITOS[0][0])});const inp=(k,ph,type)=>h('input',{value:c[k]??'',placeholder:ph||'',type:type||'text',oninput:e=>{c[k]=type==='number'?+e.target.value:e.target.value;markDirty();if(type==='number')updDerived()}});
+normChar(draft);const c=draft,live=S.chars[selChar];const hint=h('div',{text:hitoHint(c.hito||HITOS[0][0])});const inp=(k,ph,type)=>h('input',{value:c[k]??'',placeholder:ph||'',type:type||'text',oninput:e=>{c[k]=type==='number'?+e.target.value:e.target.value;markDirty();if(type==='number')updDerived()}});
 const ta=(k,ph)=>h('textarea',{value:c[k]||'',placeholder:ph||'',oninput:e=>{c[k]=e.target.value;markDirty()}});
 const dv=h('div',{class:'derived'});function updDerived(){const d=derived(c);dv.textContent='';[['Paso',c.pace||6],['Parada',d.parry],['Dureza',d.tough+(c.armor?' ('+c.armor+')':'')]].forEach(([l,v])=>dv.append(h('div',{class:'stat'},h('span',{class:'lbl',text:l}),h('div',{class:'big',text:String(v)}))))}
 updDerived();
@@ -360,19 +394,20 @@ const penalty=()=>-((live.wounds||0)+(live.fatigue||0));
 const skillsBox=h('div',{class:'skills'});function drawSkills(){skillsBox.textContent='';(c.skills||[]).forEach((s,i)=>skillsBox.append(h('div',{class:'skill'},h('button',{class:'dbtn',title:'Tirar '+(s.n||'habilidad'),text:'🎲',onclick:()=>rollTrait(c.name,s.n||'Habilidad',s.d,penalty())}),h('input',{value:s.n,placeholder:'Habilidad',oninput:e=>{s.n=e.target.value;markDirty();updDerived()}}),dieSelect(s.d,e=>{s.d=e.target.value;markDirty();updDerived()}),h('button',{class:'dbtn',title:'Quitar',text:'×',onclick:()=>{c.skills.splice(i,1);markDirty();drawSkills();updDerived()}}))))}
 drawSkills();
 const sheet=h('div',{class:'card sheet'},
- h('div',{class:'row'},h('input',{value:c.name,style:'font-family:"Barlow Condensed";font-size:26px;font-weight:700;flex:1;min-width:200px',oninput:e=>{c.name=e.target.value;markDirty()}}),h('button',{class:'btn danger ghost',text:'Borrar ficha',onclick:()=>confirmBox('Se borrará la ficha de «'+(c.name||'este personaje')+'» para todo el grupo.',async()=>{await del('characters/'+selChar);selChar=null;draft=null;dirty=false;renderSheet()})})),
+ h('div',{class:'shead'},imgPicker(c,'photo',700,'PJ',false,()=>{markDirty();renderCharList()}),h('div',{class:'grow',style:'min-width:240px'},
+ h('div',{class:'row'},h('input',{value:c.name,style:'font-family:"Barlow Condensed";font-size:26px;font-weight:700;flex:1;min-width:200px',oninput:e=>{c.name=e.target.value;markDirty()}}),h('button',{class:'btn',text:'🖨 Imprimir',onclick:()=>{if(dirty)toast(h('div',{text:'Se imprime la última versión guardada.'}));printChars([selChar])}}),h('button',{class:'btn danger ghost',text:'Borrar ficha',onclick:()=>confirmBox('Se borrará la ficha de «'+(c.name||'este personaje')+'» para todo el grupo.',async()=>{await del('characters/'+selChar);selChar=null;draft=null;dirty=false;renderSheet()})})),
  h('div',{class:'small muted',style:'margin-top:4px'},'Jugador: ',nameSpan(c.owner)),
- h('div',{class:'g2',style:'margin-top:10px'},field('Concepto',inp('concept','Friki de los cómics, deportista…')),field('Curso',h('select',{value:c.grade||'6º',onchange:e=>{c.grade=e.target.value;markDirty()}},CURSOS.map(r=>h('option',{value:r},r)))),field('Edad',inp('age','11')),field('Avances',inp('advances','','number'))),
+ h('div',{class:'g2',style:'margin-top:10px'},field('Concepto',inp('concept','Friki de los cómics, deportista…')),field('Curso',h('select',{value:c.grade||'6º',onchange:e=>{c.grade=e.target.value;markDirty()}},CURSOS.map(r=>h('option',{value:r},r)))),field('Edad',inp('age','11')),field('Avances',inp('advances','','number'))))),
  h('div',{class:'g2',style:'margin-top:10px'},field('Momento del curso (hito)',h('select',{value:c.hito||HITOS[0][0],onchange:e=>{c.hito=e.target.value;markDirty();hint.textContent=hitoHint(c.hito)}},HITOS.map(([n])=>h('option',{value:n},n)))),h('div',{class:'stat',style:'align-self:end'},h('span',{class:'lbl',text:'Recompensa de este hito'}),hint)),
  h('div',{class:'g2',style:'margin-top:10px'},field('Transporte',inp('transport','Bici, monopatín…')),field('Dinero ($)',inp('money','200')),field('Gustos y manías',inp('likes','Le encantan los dinosaurios, odia las arañas…'))),
  h('div',{class:'sec'},h('h3',{text:'Estado'}),h('div',{class:'track'},counter('bennies','Bennies'),pips('wounds','Heridas',3),pips('fatigue','Fatiga',2),c.ppMax?counter('pp','Puntos de Poder',c.ppMax):null)),
  h('div',{class:'sec'},h('h3',{text:'Atributos'}),h('div',{class:'attrs'},ATTRS.map(([k,l])=>h('div',{class:'attr'},h('span',{class:'lbl',text:l}),h('div',{class:'dierow'},dieSelect(c.attrs[k],e=>{c.attrs[k]=e.target.value;markDirty();updDerived()}),h('button',{class:'dbtn',title:'Tirar '+l,text:'🎲',onclick:()=>rollTrait(c.name,l,c.attrs[k],penalty())})))))),
  h('div',{class:'sec'},h('h3',{text:'Características derivadas'}),dv,h('div',{class:'g2',style:'margin-top:8px'},field('Paso',inp('pace','6','number')),field('Armadura (torso)',inp('armor','0','number')),field('Bonificador a Parada (escudo…)',inp('parryMod','0','number')),field('Puntos de Poder máximos',inp('ppMax','0','number'))),h('div',{class:'small muted',style:'margin-top:4px',text:'Parada = 2 + mitad de Pelea. Dureza = 2 + mitad de Vigor + armadura, −1 si tiene la Desventaja Pequeño.'})),
  h('div',{class:'sec'},h('h3',{text:'Habilidades'}),skillsBox,h('button',{class:'btn',style:'margin-top:8px',text:'+ Añadir habilidad',onclick:()=>{c.skills.push({n:'',d:'d4'});markDirty();drawSkills();skillsBox.lastChild.querySelector('input').focus()}})),
- h('div',{class:'sec'},h('h3',{text:'Ventajas y Desventajas'}),h('div',{class:'g2'},field('Desventajas',ta('hindrances','Pequeño, Joven (Mayor)…')),field('Ventajas',ta('edges','Una Ventaja gratis al empezar…')))),
+ h('div',{class:'sec'},h('h3',{text:'Ventajas y Desventajas'}),h('div',{class:'g2'},field('Desventajas',traitEditor(c,'hindList','desventaja',()=>{markDirty();updDerived()})),field('Ventajas',traitEditor(c,'edgeList','ventaja',markDirty))),h('div',{class:'small muted',style:'margin-top:6px',text:'Pulsa una para ver su descripción. Las descripciones se escriben en la pestaña Reglas.'})),
  h('div',{class:'sec'},h('h3',{text:'Equipo y poderes'}),h('div',{class:'g2'},field('Mochila y equipo',ta('gear','Linterna, walkie-talkie, pistola de agua…')),field('Poderes',ta('powers','Rayo (2 PP)…')))),
  h('div',{class:'sec'},h('h3',{text:'Notas'}),ta('notes','Historia, contactos, objetivos…')),
- h('div',{class:'savebar'},h('span',{class:'small muted grow',id:'dirtyNote',text:dirty?'Cambios sin guardar':'Todo guardado'}),h('button',{class:'btn ghost',text:'Deshacer',onclick:()=>{dirty=false;draft=structuredClone(S.chars[selChar]);renderSheet()}}),h('button',{class:'btn pri',id:'saveChar',text:'Guardar ficha',disabled:!dirty,onclick:async()=>{const d={...draft};['bennies','wounds','fatigue','pp'].forEach(k=>d[k]=S.chars[selChar][k]??d[k]);d.ts=Date.now();if(await save('characters/'+selChar,d)){dirty=false;$('#dirtyNote').textContent='Guardado';$('#saveChar').disabled=true}}}))
+ h('div',{class:'savebar'},h('span',{class:'small muted grow',id:'dirtyNote',text:dirty?'Cambios sin guardar':'Todo guardado'}),h('button',{class:'btn ghost',text:'Deshacer',onclick:()=>{dirty=false;draft=structuredClone(S.chars[selChar]);renderSheet()}}),h('button',{class:'btn pri',id:'saveChar',text:'Guardar ficha',disabled:!dirty,onclick:async()=>{if(JSON.stringify(draft).length>950000){toast(h('div',{text:'La foto es demasiado grande. Prueba con otra o usa un enlace.'}));return}const d={...draft};d.hindrances=(d.hindList||[]).map(x=>x.n+(x.g?' ('+x.g+')':'')).join(', ');d.edges=(d.edgeList||[]).map(x=>x.n).join(', ');['bennies','wounds','fatigue','pp'].forEach(k=>d[k]=S.chars[selChar][k]??d[k]);d.ts=Date.now();if(await save('characters/'+selChar,d)){dirty=false;$('#dirtyNote').textContent='Guardado';$('#saveChar').disabled=true}}}))
 );
 box.append(sheet);fillNames(box)}
 $('#newChar').onclick=async()=>{const id=newId();const c=blankChar();if(await save('characters/'+id,c)){S.chars[id]=c;dirty=false;selectChar(id)}};
@@ -394,9 +429,9 @@ const safeImg=u=>typeof u==='string'&&(/^data:image\/(jpeg|png|webp|gif);base64,
 function photoEl(src,cls,type){const u=safeImg(src);return u?h('img',{class:cls,src:u,alt:'',loading:'lazy'}):h('div',{class:cls+' noimg',text:ICON[type]||'👤'})}
 // reduce la imagen para que quepa en la base de datos
 function shrink(file,max){return new Promise((res,rej)=>{const img=new Image();const url=URL.createObjectURL(file);img.onload=()=>{let w=img.width,hh=img.height;const k=Math.min(1,max/Math.max(w,hh));w=Math.round(w*k);hh=Math.round(hh*k);const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(img,0,0,w,hh);URL.revokeObjectURL(url);let q=.82,d=c.toDataURL('image/jpeg',q);while(d.length>max*max*0.35&&q>.4){q-=.1;d=c.toDataURL('image/jpeg',q)}res(d)};img.onerror=()=>{URL.revokeObjectURL(url);rej()};img.src=url})}
-function imgPicker(obj,key,max,type,round){const box=h('div',{class:'picker'+(round?' round':'')});function draw(){box.textContent='';const file=h('input',{type:'file',accept:'image/*',style:'display:none',onchange:async e=>{const f=e.target.files[0];if(!f)return;try{obj[key]=await shrink(f,max);draw()}catch(_){toast(h('div',{text:'No se pudo leer esa imagen.'}))}}});
-const link=()=>{const i=h('input',{placeholder:'https://…/imagen.jpg',value:/^https/.test(obj[key]||'')?obj[key]:''});box.replaceChildren(photoEl(obj[key],'pv',type),h('div',{class:'pbtns'},i,h('button',{class:'btn small',type:'button',text:'Usar',onclick:()=>{const v=i.value.trim();if(v&&!/^https:\/\//.test(v)){toast(h('div',{text:'El enlace debe empezar por https://'}));return}obj[key]=v;draw()}}),h('button',{class:'btn small ghost',type:'button',text:'Cancelar',onclick:draw})));i.focus()};
-box.append(photoEl(obj[key],'pv',type),h('div',{class:'pbtns'},file,h('button',{class:'btn small',type:'button',text:obj[key]?'Cambiar foto':'Subir foto',onclick:()=>file.click()}),h('button',{class:'btn small ghost',type:'button',text:'Enlace',onclick:link}),obj[key]?h('button',{class:'btn small ghost danger',type:'button',text:'Quitar',onclick:()=>{obj[key]='';draw()}}):null))}draw();return box}
+function imgPicker(obj,key,max,type,round,onch){const set=v=>{obj[key]=v;if(onch)onch()};const box=h('div',{class:'picker'+(round?' round':'')});function draw(){box.textContent='';const file=h('input',{type:'file',accept:'image/*',style:'display:none',onchange:async e=>{const f=e.target.files[0];if(!f)return;try{set(await shrink(f,max));draw()}catch(_){toast(h('div',{text:'No se pudo leer esa imagen.'}))}}});
+const link=()=>{const i=h('input',{placeholder:'https://…/imagen.jpg',value:/^https/.test(obj[key]||'')?obj[key]:''});box.replaceChildren(photoEl(obj[key],'pv',type),h('div',{class:'pbtns'},i,h('button',{class:'btn small',type:'button',text:'Usar',onclick:()=>{const v=i.value.trim();if(v&&!/^https:\/\//.test(v)){toast(h('div',{text:'El enlace debe empezar por https://'}));return}set(v);draw()}}),h('button',{class:'btn small ghost',type:'button',text:'Cancelar',onclick:draw})));i.focus()};
+box.append(photoEl(obj[key],'pv',type),h('div',{class:'pbtns'},file,h('button',{class:'btn small',type:'button',text:obj[key]?'Cambiar foto':'Subir foto',onclick:()=>file.click()}),h('button',{class:'btn small ghost',type:'button',text:'Enlace',onclick:link}),obj[key]?h('button',{class:'btn small ghost danger',type:'button',text:'Quitar',onclick:()=>{set('');draw()}}):null))}draw();return box}
 function relBadge(r){const x=RELS.find(a=>a[0]===r)||RELS[2];return h('span',{class:'rel rel-'+x[0],text:(x[0]==='muerto'?'† ':'')+x[1]})}
 function wikiForm(id){const src=id?S.wiki[id]:{type:wikiType!=='Todo'?wikiType:'PNJ'};const w=structuredClone(src);w.desc=w.desc??w.body??'';w.family=w.family||[];
 const type=h('select',{value:w.type,onchange:e=>{w.type=e.target.value;famSec.style.display=PEOPLE(w.type)?'':'none';ext.style.display=PEOPLE(w.type)?'':'none'}},WTYPES.map(t=>h('option',{value:t},t)));
@@ -426,6 +461,57 @@ const ql=wikiQ.toLowerCase();const ids=Object.keys(S.wiki).filter(id=>{const w=S
 if(!ids.length){g.append(h('div',{class:'empty',style:'grid-column:1/-1',text:Object.keys(S.wiki).length?'Nada coincide con el filtro.':'Añade el primer PJ, PNJ, lugar o fragmento de lore.'}));return}
 ids.forEach(id=>{const w=S.wiki[id];g.append(h('button',{class:'card wcard',onclick:()=>openWiki(id)},photoEl(w.photo,'wimg',w.type),h('div',{class:'wbody'},h('span',{class:'pill',text:(ICON[w.type]||'')+' '+w.type}),h('b',{text:w.name,style:'margin-top:6px'}),h('div',{class:'ex',text:w.desc||w.body||w.history||w.tags||''}),(w.family||[]).length?h('div',{class:'small muted',style:'margin-top:6px',text:'👪 '+w.family.length+(w.family.length>1?' relaciones':' relación')}):null)))})}
 $('#newWiki').onclick=()=>wikiForm(null);
+
+// ---------- reglas: ventajas y desventajas ----------
+const norm=t=>(t||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+const KINDS={ventaja:'Ventaja',desventaja:'Desventaja'};
+let rulesKind='desventaja',rulesQ='';
+function findTrait(name,kind){const n=norm(name);return Object.entries(S.traits).find(([,t])=>t.kind===kind&&norm(t.name)===n)}
+function parseLegacy(txt,hind){return(txt||'').split(/[,\n;]/).map(x=>x.trim()).filter(Boolean).map(x=>{const m=/\((mayor|menor)\)/i.exec(x);return{n:x.replace(/\((mayor|menor)\)/i,'').trim(),g:m?(m[1][0].toUpperCase()+m[1].slice(1).toLowerCase()):(hind?'':undefined)}})}
+function normChar(c){if(!c)return c;if(!Array.isArray(c.hindList))c.hindList=parseLegacy(c.hindrances,true);if(!Array.isArray(c.edgeList))c.edgeList=parseLegacy(c.edges,false).map(x=>({n:x.n}));return c}
+function hasSmall(c){return(c.hindList||[]).some(x=>/^peque/.test(norm(x.n)))||(!c.hindList&&/peque[ñn]o/i.test(c.hindrances||''))}
+function refreshDatalists(){['ventaja','desventaja'].forEach(k=>{let dl=document.getElementById('dl-'+k);if(!dl){dl=h('datalist',{id:'dl-'+k});document.body.append(dl)}dl.textContent='';Object.values(S.traits).filter(t=>t.kind===k).sort((a,b)=>a.name.localeCompare(b.name)).forEach(t=>dl.append(h('option',{value:t.name})))})}
+function traitForm(id,preset){const t=id?S.traits[id]:Object.assign({kind:rulesKind,name:'',grade:'',req:'',desc:''},preset||{});
+const kind=h('select',{value:t.kind,onchange:()=>{gw.style.display=kind.value==='desventaja'?'':'none';rw.style.display=kind.value==='ventaja'?'':'none'}},Object.entries(KINDS).map(([k,l])=>h('option',{value:k,text:l})));
+const name=h('input',{value:t.name}),grade=h('select',{value:t.grade||''},['','Menor','Mayor','Menor o Mayor'].map(g=>h('option',{value:g,text:g||'—'}))),req=h('input',{value:t.req||'',placeholder:'Novato, Astucia d6…'}),cat=h('input',{value:t.cat||'',placeholder:'Trasfondo, Combate, Social…'}),desc=h('textarea',{value:t.desc||'',style:'min-height:160px',placeholder:'Qué hace, con tus propias palabras'}),src=h('input',{value:t.src||'',placeholder:'Pinebox p. 32, Básico p. 40…'});
+const gw=field('Gravedad',grade),rw=h('div',{class:'g2'},field('Requisitos',req),field('Categoría',cat));if(t.kind!=='desventaja')gw.style.display='none';if(t.kind!=='ventaja')rw.style.display='none';
+modal(id?'Editar «'+t.name+'»':'Nueva '+KINDS[t.kind].toLowerCase(),h('div',{class:'form'},h('div',{class:'g2'},field('Tipo',kind),field('Nombre',name)),gw,rw,field('Descripción',desc),field('Referencia (opcional)',src)),[{t:'Cancelar'},{t:'Guardar',cls:'pri',fn:()=>{if(!name.value.trim()){name.focus();return false}const dup=findTrait(name.value,kind.value);if(dup&&dup[0]!==id){toast(h('div',{text:'Ya existe una '+KINDS[kind.value].toLowerCase()+' con ese nombre.'}));return false}
+return save('traits/'+(id||newId()),{kind:kind.value,name:name.value.trim(),grade:kind.value==='desventaja'?grade.value:'',req:kind.value==='ventaja'?req.value.trim():'',cat:kind.value==='ventaja'?cat.value.trim():'',desc:desc.value,src:src.value.trim(),by:uid,ts:Date.now()})}}],{sticky:true})}
+function traitInfo(t){return h('div',null,h('div',{class:'row',style:'gap:6px'},h('span',{class:'pill',text:KINDS[t.kind]}),t.grade?h('span',{class:'pill',text:t.grade}):null,t.cat?h('span',{class:'pill',text:t.cat}):null,t.req?h('span',{class:'small muted',text:'Requisitos: '+t.req}):null),t.desc?h('div',{class:'prose',style:'margin-top:10px',text:t.desc}):h('div',{class:'muted',style:'margin-top:10px',text:'Sin descripción todavía.'}),t.src?h('div',{class:'small muted',style:'margin-top:8px',text:'Referencia: '+t.src}):null)}
+function showTrait(item,kind,onRemove){const f=findTrait(item.n,kind);const acts=[];if(onRemove)acts.push({t:'Quitar de la ficha',cls:'danger ghost',fn:onRemove});acts.push(f?{t:'Editar descripción',fn:()=>{setTimeout(()=>traitForm(f[0]))}}:{t:'Añadir descripción',fn:()=>{setTimeout(()=>traitForm(null,{kind,name:item.n,grade:item.g||''}))}});acts.push({t:'Cerrar',cls:'pri'});
+modal(item.n+(item.g?' ('+item.g+')':''),f?traitInfo(f[1]):h('p',{class:'muted',text:'Esta '+KINDS[kind].toLowerCase()+' aún no tiene descripción en la sección Reglas.'}),acts)}
+function traitEditor(c,key,kind,onChange){const box=h('div');function draw(){box.textContent='';const chips=h('div',{class:'tchips'});const list=c[key];if(!list.length)chips.append(h('span',{class:'small muted',text:'Ninguna todavía.'}));
+list.forEach((it,i)=>{const known=!!(findTrait(it.n,kind)||[])[1]?.desc;chips.append(h('button',{class:'tchip'+(known?'':' nodesc'),type:'button',title:known?'Ver descripción':'Sin descripción',onclick:()=>showTrait(it,kind,()=>{list.splice(i,1);onChange();draw()})},it.n+(it.g?' ('+it.g+')':''),h('span',{class:'ti',text:known?'ⓘ':'?'})))});
+const inp=h('input',{list:'dl-'+kind,placeholder:'Escribe o elige…',style:'flex:1;min-width:140px;width:auto'});const g=kind==='desventaja'?h('select',{style:'width:auto'},['Menor','Mayor'].map(x=>h('option',{value:x,text:x}))):null;
+const add=()=>{const v=inp.value.trim();if(!v)return;const f=findTrait(v,kind);const it={n:f?f[1].name:v};if(g)it.g=(f&&/^(Menor|Mayor)$/.test(f[1].grade))?f[1].grade:g.value;list.push(it);onChange();draw()};inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();add()}});
+box.append(chips,h('div',{class:'row',style:'margin-top:8px'},inp,g,h('button',{class:'btn',type:'button',text:'Añadir',onclick:add})))}draw();return box}
+function renderRules(){const tabs=$('#rulesTabs');tabs.textContent='';Object.entries(KINDS).forEach(([k,l])=>{const n=Object.values(S.traits).filter(t=>t.kind===k).length;tabs.append(h('button',{class:'chip'+(k===rulesKind?' on':''),text:l+'s · '+n,onclick:()=>{rulesKind=k;renderRules()}}))});tabs.append(h('input',{value:rulesQ,placeholder:'Buscar…',style:'max-width:220px;margin-left:auto',oninput:e=>{rulesQ=e.target.value;drawRules()}}));drawRules()}
+function drawRules(){const box=$('#rulesList');box.textContent='';const q=norm(rulesQ);const used={};Object.values(S.chars).forEach(c=>{normChar(c);(rulesKind==='ventaja'?c.edgeList:c.hindList).forEach(x=>{(used[norm(x.n)]=used[norm(x.n)]||[]).push(c.name)})});
+const ids=Object.keys(S.traits).filter(id=>{const t=S.traits[id];return t.kind===rulesKind&&(!q||norm([t.name,t.desc,t.req,t.cat].join(' ')).includes(q))}).sort((a,b)=>S.traits[a].name.localeCompare(S.traits[b].name));
+const missing=Object.keys(used).filter(n=>!Object.values(S.traits).some(t=>t.kind===rulesKind&&norm(t.name)===n));
+if(missing.length)box.append(h('div',{class:'card',style:'padding:12px 14px;grid-column:1/-1'},h('b',{text:'Usadas en fichas pero sin descripción: '}),missing.map(n=>{const orig=Object.values(S.chars).flatMap(c=>rulesKind==='ventaja'?c.edgeList:c.hindList).find(x=>norm(x.n)===n);return h('button',{class:'tchip nodesc',style:'margin:4px 4px 0 0',text:orig.n+' +',onclick:()=>traitForm(null,{kind:rulesKind,name:orig.n,grade:orig.g||''})})})));
+if(!ids.length&&!missing.length){box.append(h('div',{class:'empty',style:'grid-column:1/-1',text:'Aún no hay '+KINDS[rulesKind].toLowerCase()+'s. Añadidlas con vuestras propias palabras para tenerlas a mano en las fichas.'}));return}
+ids.forEach(id=>{const t=S.traits[id];const who=used[norm(t.name)];box.append(h('article',{class:'card entry'},h('div',{class:'row'},h('h3',{text:t.name,style:'font-family:Cinzel,serif'}),h('span',{class:'grow'}),h('button',{class:'btn ghost small',text:'Editar',onclick:()=>traitForm(id)}),h('button',{class:'btn ghost small danger',text:'Borrar',onclick:()=>confirmBox('Se borrará «'+t.name+'» de las reglas (las fichas no cambian).',()=>del('traits/'+id))})),traitInfo(t),who?h('div',{class:'small muted',style:'margin-top:8px',text:'La tienen: '+who.join(', ')}):null))})}
+$('#newTrait').onclick=()=>traitForm(null);
+
+// ---------- imprimir ----------
+function printChars(ids){const area=$('#printArea');area.textContent='';ids.forEach(id=>{const c=normChar(structuredClone(S.chars[id]));if(c)area.append(printSheet(c))});if(!area.children.length)return;document.body.classList.add('printing');setTimeout(()=>{window.print()},50)}
+addEventListener('afterprint',()=>{document.body.classList.remove('printing');$('#printArea').textContent=''});
+function printSheet(c){const d=derived(c);const dots=(n,max)=>Array.from({length:max},(_,i)=>i<n?'●':'○').join(' ');const player=(S.players[c.owner]&&S.players[c.owner].name)||'';
+const tlist=(list,kind)=>list.length?list.map(it=>{const f=findTrait(it.n,kind);return h('div',{class:'pt'},h('b',{text:it.n+(it.g?' ('+it.g+')':'')}),f&&f[1].req?h('i',{text:' · '+f[1].req}):null,f&&f[1].desc?h('div',{text:f[1].desc}):null)}):h('div',{class:'pmuted',text:'—'});
+const box=(l,v)=>h('div',{class:'pbox'},h('div',{class:'pl',text:l}),h('div',{class:'pv',text:String(v??'')}));
+return h('section',{class:'psheet'},
+ h('div',{class:'phead'},safeImg(c.photo)?h('img',{class:'pphoto',src:safeImg(c.photo),alt:''}):null,h('div',{style:'flex:1'},h('div',{class:'pname',text:c.name||''}),h('div',{text:[c.concept,c.grade&&('Curso '+c.grade),c.age&&(c.age+' años'),player&&('Jugador: '+player)].filter(Boolean).join(' · ')})),h('div',{class:'pcamp',text:S.meta.name||'Pinebox Middle School'})),
+ h('div',{class:'prow'},box('Momento del curso',c.hito||''),box('Avances',c.advances||0),box('Transporte',c.transport),box('Dinero',c.money?('$'+c.money):'')),
+ h('div',{class:'prow'},box('Bennies',c.bennies??''),box('Heridas',dots(c.wounds||0,3)),box('Fatiga',dots(c.fatigue||0,2)),c.ppMax?box('Puntos de Poder',(c.pp||0)+' / '+c.ppMax):null),
+ h('h4',{text:'Atributos'}),h('div',{class:'prow'},ATTRS.map(([k,l])=>box(l,c.attrs[k]))),
+ h('div',{class:'prow'},box('Paso',c.pace||6),box('Parada',d.parry),box('Dureza',d.tough+(c.armor?' ('+c.armor+')':''))),
+ h('h4',{text:'Habilidades'}),h('div',{class:'pskills'},(c.skills||[]).filter(s=>s.n).map(s=>h('div',null,h('span',{text:s.n}),h('b',{text:s.d})))),
+ h('div',{class:'pcols'},h('div',null,h('h4',{text:'Desventajas'}),tlist(c.hindList,'desventaja')),h('div',null,h('h4',{text:'Ventajas'}),tlist(c.edgeList,'ventaja'))),
+ c.likes?[h('h4',{text:'Gustos y manías'}),h('div',{class:'ptext',text:c.likes})]:null,
+ h('div',{class:'pcols'},h('div',null,h('h4',{text:'Mochila y equipo'}),h('div',{class:'ptext',text:c.gear||'—'})),h('div',null,h('h4',{text:'Poderes'}),h('div',{class:'ptext',text:c.powers||'—'}))),
+ c.notes?[h('h4',{text:'Notas'}),h('div',{class:'ptext',text:c.notes})]:null)}
+$('#printAll').onclick=()=>printChars(Object.keys(S.chars).sort((a,b)=>(S.chars[a].name||'').localeCompare(S.chars[b].name||'')));
 
 // ---------- club ----------
 const CL_ADV=['Inspirador','Ubicación inusual','Guay','Mentor','Poderoso','Práctico'];
@@ -484,7 +570,7 @@ $('#xExpr').addEventListener('keydown',e=>{if(e.key==='Enter')$('#xGo').click()}
 ['d4','d6','d8','d10','d12','2d6','1d20'].forEach(d=>$('#quick').append(h('button',{class:'btn',text:d,onclick:()=>{$('#xExpr').value=d;$('#xGo').click()}})));
 
 // ---------- datos compartidos ----------
-function renderAll(){renderMeta();renderClub();renderCharList();if(!dirty){draft=selChar&&S.chars[selChar]?structuredClone(S.chars[selChar]):null;renderSheet()}renderSessions();renderWiki();renderEvents();renderRolls()}
+function renderAll(){refreshDatalists();renderMeta();renderClub();renderRules();renderCharList();if(!dirty){draft=selChar&&S.chars[selChar]?structuredClone(S.chars[selChar]):null;renderSheet()}renderSessions();renderWiki();renderEvents();renderRolls()}
 renderAll();
 const gate=$('#gate'),gateMsg=$('#gateMsg'),loginBtn=$('#loginBtn');
 let unsubs=[];function stopAll(){unsubs.forEach(u=>{try{u()}catch(e){}});unsubs=[]}
@@ -509,7 +595,7 @@ auth.onAuthStateChanged(async u=>{stopAll();
  unsubs.push(db.doc('meta/campaign').onSnapshot(s=>{ok();S.meta=s.exists?s.data():{};renderMeta()},err));
  coll('players','players',renderAll);
  coll('characters','chars',()=>{renderCharList();if(!dirty)draft=selChar&&S.chars[selChar]?structuredClone(S.chars[selChar]):null;renderSheet()});
- coll('sessions','sessions',renderSessions);coll('wiki','wiki',renderWiki);coll('events','events',renderEvents);coll('rsvp','rsvp',renderEvents);
+ coll('traits','traits',()=>{refreshDatalists();renderRules();if(!dirty)renderSheet()});coll('sessions','sessions',renderSessions);coll('wiki','wiki',renderWiki);coll('events','events',renderEvents);coll('rsvp','rsvp',renderEvents);
  unsubs.push(db.collection('rolls').orderBy('ts','desc').limit(40).onSnapshot(snap=>{ok();S.rolls=snap.docs.map(d=>d.data());renderRolls()},err));
 });
 }
